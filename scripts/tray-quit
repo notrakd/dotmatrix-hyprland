@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Fully quits an app that sits in the tray, by the id of its tray icon.
+# Finds who owns the icon on D-Bus, then stops its systemd scope or kills the process.
+# Refuses to touch the shell, Hyprland or the session.
+id="$1"; [ -z "$id" ] && { echo "usage: tray-quit <tray-item-id>"; exit 1; }
+items=$(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | grep -oE '"[^"]+"' | tr -d '"')
+for it in $items; do
+  svc="${it%%/*}"; path="/${it#*/}"; [ "$path" = "/$it" ] && path=/StatusNotifierItem
+  iid=$(busctl --user get-property "$svc" "$path" org.kde.StatusNotifierItem Id 2>/dev/null | sed -E 's/^s "(.*)"$/\1/')
+  [ "$iid" = "$id" ] || continue
+  st=$(busctl --user status "$svc" 2>/dev/null)
+  unit=$(echo "$st" | sed -n 's/^UserUnit=//p'); pid=$(echo "$st" | sed -n 's/^PID=//p'); comm=$(echo "$st" | sed -n 's/^Comm=//p')
+  case "$unit" in
+    app-*) systemctl --user stop "$unit" && exit 0 ;;
+  esac
+  case "$comm" in qs|quickshell|Hyprland|hyprland|systemd|xdg-dbus-proxy|"") echo "refuse: $comm"; exit 2 ;; esac
+  kill "$pid" && exit 0
+done
+echo "not found: $id"; exit 3
