@@ -357,7 +357,7 @@ qs -c dotmatrix ipc call dotmatrix dnd            # do not disturb on or off
 
 ## Uninstall
 
-1. Remove the `dofile` or `source` line from your Hyprland config (below the comment `# Dotmatrix shell`).
+1. Remove the `dofile` or `source` line from your Hyprland config (below the comment `Dotmatrix shell`).
 2. Run:
 
 ```sh

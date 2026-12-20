@@ -62,17 +62,17 @@ chmod +x "$here"/scripts/*
 hypr="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
 if [ -f "$hypr/hyprland.lua" ]; then
     line='dofile(os.getenv("HOME") .. "/.config/quickshell/dotmatrix/hypr/dotmatrix.lua")'
-    file="$hypr/hyprland.lua"
+    file="$hypr/hyprland.lua"; comment="--"
 else
     line='source = ~/.config/quickshell/dotmatrix/hypr/dotmatrix.conf'
-    file="$hypr/hyprland.conf"
+    file="$hypr/hyprland.conf"; comment="#"
 fi
 if [ -f "$file" ] && grep -qF "quickshell/dotmatrix/hypr" "$file"; then
     echo ":: $file already loads Dotmatrix"
 else
     mkdir -p "$hypr"
     [ -f "$file" ] && cp "$file" "$file.before-dotmatrix"
-    printf '\n# Dotmatrix shell\n%s\n' "$line" >> "$file"
+    printf '\n%s Dotmatrix shell\n%s\n' "$comment" "$line" >> "$file"
     echo ":: added Dotmatrix to $file (backup: $file.before-dotmatrix)"
 fi
 
