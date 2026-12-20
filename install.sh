@@ -1,9 +1,25 @@
 #!/usr/bin/env bash
 # Dotmatrix installer for Arch Linux and Arch-based distros.
 # Installs the packages, the fonts and links this folder to ~/.config/quickshell/dotmatrix.
+#
+# One command on a fresh system:
+#   bash <(curl -fsSL https://raw.githubusercontent.com/notrakd/dotmatrix-hyprland/main/install.sh)
 set -e
-here="$(cd "$(dirname "$0")" && pwd)"
+repo="https://github.com/notrakd/dotmatrix-hyprland"
 target="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/dotmatrix"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+
+# started through curl: there is no folder yet, so clone it first
+if [ ! -f "$here/shell.qml" ]; then
+    command -v git >/dev/null || sudo pacman -S --needed git
+    if [ -d "$target/.git" ]; then
+        git -C "$target" pull --ff-only
+    else
+        mkdir -p "$(dirname "$target")"
+        git clone --depth 1 "$repo" "$target"
+    fi
+    exec bash "$target/install.sh" "$@"
+fi
 
 pkgs=(quickshell hyprland
       pipewire wireplumber pipewire-pulse playerctl cava
@@ -42,15 +58,26 @@ if [ "$here" != "$target" ]; then
 fi
 chmod +x "$here"/scripts/*
 
+# hook the keybinds and autostart into the Hyprland config (once)
+hypr="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
+if [ -f "$hypr/hyprland.lua" ]; then
+    line='dofile(os.getenv("HOME") .. "/.config/quickshell/dotmatrix/hypr/dotmatrix.lua")'
+    file="$hypr/hyprland.lua"
+else
+    line='source = ~/.config/quickshell/dotmatrix/hypr/dotmatrix.conf'
+    file="$hypr/hyprland.conf"
+fi
+if [ -f "$file" ] && grep -qF "quickshell/dotmatrix/hypr" "$file"; then
+    echo ":: $file already loads Dotmatrix"
+else
+    mkdir -p "$hypr"
+    [ -f "$file" ] && cp "$file" "$file.before-dotmatrix"
+    printf '\n# Dotmatrix shell\n%s\n' "$line" >> "$file"
+    echo ":: added Dotmatrix to $file (backup: $file.before-dotmatrix)"
+fi
+
 cat <<MSG
 
-Done. Now add the keybinds to Hyprland:
-
-  Lua config (hyprland.lua):
-      dofile(os.getenv("HOME") .. "/.config/quickshell/dotmatrix/hypr/dotmatrix.lua")
-
-  Classic config (hyprland.conf):
-      source = ~/.config/quickshell/dotmatrix/hypr/dotmatrix.conf
-
-Then log out and back in, or start it right away with:  qs -c dotmatrix
+Done. Log out and back in, or start it right away with:  qs -c dotmatrix
+If you used another bar (waybar, another Quickshell config...), remove its autostart line.
 MSG

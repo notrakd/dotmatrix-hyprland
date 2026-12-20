@@ -91,23 +91,31 @@ The installer below takes care of all of this on Arch Linux. On other distros, i
 
 ## Install
 
+One command:
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/notrakd/dotmatrix-hyprland/main/install.sh)
+```
+
+Or clone it yourself:
+
 ```sh
 git clone https://github.com/notrakd/dotmatrix-hyprland ~/.config/quickshell/dotmatrix
-cd ~/.config/quickshell/dotmatrix
-./install.sh
+~/.config/quickshell/dotmatrix/install.sh
 ```
 
 The installer:
 
-1. installs the packages with `pacman` (and the Material Symbols font from the AUR if you have `yay` or `paru`);
-2. downloads the Doto font into `~/.local/share/fonts/dotmatrix` if you do not have it;
-3. makes the helper scripts executable.
+1. clones the repo to `~/.config/quickshell/dotmatrix` (when started with the one command);
+2. installs the packages with `pacman`, plus the Material Symbols font from the AUR if you have `yay` or `paru`;
+3. downloads the Doto font into `~/.local/share/fonts/dotmatrix` if you do not have it;
+4. adds one line to your Hyprland config that loads the keybinds and starts the shell. It keeps a backup next to it as `*.before-dotmatrix`.
 
-If you cloned somewhere else, it links that folder to `~/.config/quickshell/dotmatrix`.
+Then log out and back in.
 
-### Connect it to Hyprland
+### Connect it to Hyprland by hand
 
-The `hypr` folder has a ready file with autostart and every keybind. Add one line to your config.
+The installer does this for you. If you prefer to do it yourself, the `hypr` folder has a ready file with autostart and every keybind. Add one line to your config.
 
 **Lua config** (`~/.config/hypr/hyprland.lua`):
 
@@ -349,7 +357,7 @@ qs -c dotmatrix ipc call dotmatrix dnd            # do not disturb on or off
 
 ## Uninstall
 
-1. Remove the `dofile` or `source` line from your Hyprland config.
+1. Remove the `dofile` or `source` line from your Hyprland config (below the comment `# Dotmatrix shell`).
 2. Run:
 
 ```sh
